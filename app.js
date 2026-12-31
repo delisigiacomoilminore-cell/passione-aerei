@@ -37,7 +37,7 @@ document.title = "Passione aerei — " + aereo.name;
 
 // Foto generata del giorno: images/<slug>.svg (JPEG incorporato, caricato dal browser come immagine)
 // Handler PRIMA del src (niente race con la cache) + cache-busting: mai la versione vecchia.
-const ASSET_V = "20261231-1200";
+const ASSET_V = "20261231-1210";
 const photo = document.getElementById("aircraftPhoto");
 let photoRetry = false;
 photo.onload = () => { photo.alt = aereo.name + " visto da davanti, luce del ruotino anteriore accesa"; };
