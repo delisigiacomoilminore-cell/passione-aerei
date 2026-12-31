@@ -35,11 +35,11 @@ document.getElementById("factSpecial").textContent = aereo.special;
 document.getElementById("report").textContent = aereo.report;
 document.title = "Passione aerei — " + aereo.name;
 
-// Foto generata del giorno: images/<slug>.jpg (se manca, resta l'illustrazione)
+// Foto generata del giorno: images/<slug>.svg (se manca, resta l'illustrazione)
 const photo = document.getElementById("aircraftPhoto");
-photo.src = "images/" + slugify(aereo.name) + ".jpg";
+photo.src = "images/" + slugify(aereo.name) + ".svg";
 photo.alt = aereo.name + " visto da davanti, luce del ruotino anteriore accesa";
-photo.onload = () => { photo.hidden = false; document.getElementById("aircraftSvg").hidden = true; };
+photo.onload = () => { photo.hidden = false; document.getElementById("aircraftSvg").hidden = true; document.querySelector(".runway").hidden = true; };
 photo.onerror = () => { photo.hidden = true; };
 
 // Countdown Capodanno: solo il 31 dicembre
@@ -102,7 +102,7 @@ function renderArchive(filtro = "tutti"){
   for (const p of posts){
     const card = document.createElement("button");
     card.className = "card";
-    card.innerHTML = `<span class="emoji">${p.emoji}</span>
+    card.innerHTML = `${p.img ? `<img class="card-img" src="${p.img}" alt="" loading="lazy">` : `<span class="emoji">${p.emoji}</span>`}
       <span class="cat">${CAT_LABEL[p.tipo]}</span>
       <h3></h3><p></p>
       <time>${fmtData.format(new Date(p.data + "T12:00:00"))}</time>`;
@@ -114,6 +114,7 @@ function renderArchive(filtro = "tutti"){
       document.getElementById("postTitle").textContent = p.titolo;
       document.getElementById("postBody").textContent = p.testo;
       document.getElementById("postCredit").textContent = p.credito || "";
+      const pi = document.getElementById("postImg"); pi.src = p.img || ""; pi.hidden = !p.img;
       dialog.showModal();
     };
     grid.appendChild(card);
