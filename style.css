@@ -49,17 +49,76 @@ dialog::backdrop{background:#000c}
 dialog h3{font-size:36px;margin:10px 0 16px}dialog p{color:var(--grigio);line-height:1.65;white-space:pre-line}
 .post-credit{margin-top:18px;font-size:13px;color:#8d959d}
 .dialog-close{float:right;background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+/* ===== Telefono: layout dedicato, desktop invariato ===== */
 @media(max-width:760px){
- .banner{font-size:13px;padding:10px 14px}.banner strong{font-size:16px}
- .nav{top:62px;padding:14px 16px}.nav nav{display:none}
- .countdown{top:118px}
- .tagline{left:20px;bottom:104px;font-size:17px}
- .cta{right:20px;left:20px;bottom:28px;text-align:center}
- .scroll-hint{bottom:158px}
- .scheda{padding:22px;top:55%}.facts{grid-template-columns:1fr 1fr}.facts strong{font-size:16px}
- .archive{padding-top:150px}
- .aircraft-wrap{width:145vw;top:56%}
- .huge-name{font-size:21vw;top:46%}
+ /* Banner WhatsApp: compatto, leggibile, tappabile */
+ .banner{gap:10px;font-size:12.5px;line-height:1.25;min-height:64px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+ .banner strong{font-size:16px}
+ .banner-arrow{font-size:22px}
+ /* Nav: logo + solo link WhatsApp, niente sovrapposizioni col banner */
+ .nav{top:var(--banner-h,68px);padding:8px 16px;gap:12px}
+ .logo{font-size:17px}
+ .nav nav{display:flex;gap:0}
+ .nav nav a{display:none}
+ .nav nav a.nav-wa{display:inline-flex;min-height:44px;padding:10px 4px;font-size:14px;font-weight:700}
+ /* Home: nome enorme intero dietro l'aereo, anche coi nomi lunghi */
+ .huge-name{top:43%;font-size:min(23vw,calc(98vw/(var(--chars,6)*0.64)))}
+ /* Aereo a tutta larghezza ma non oltre: ali e luci restano in schermo */
+ .aircraft-wrap{width:100vw;top:53%}
+ .aircraft-wrap img{max-height:46dvh}
+ .wing-light{width:12px;height:12px}
+ .wing-strobe{width:7px;height:7px}
+ /* Countdown leggibile sotto la nav */
+ .countdown{top:calc(var(--banner-h,68px) + 60px);padding:9px 15px;font-size:14px;white-space:nowrap}
+ .countdown strong{font-size:19px}
+ /* Fondo home: hint, tagline e pulsante in pila, niente tagli */
+ .scroll-hint{bottom:172px;font-size:14px;padding:10px 16px;white-space:nowrap}
+ .tagline{left:20px;right:20px;bottom:104px;font-size:18px}
+ .cta{right:16px;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));
+  min-height:58px;padding:16px 20px;font-size:18px;text-align:center;border-radius:14px}
+ /* Scheda tecnica: sempre dentro lo schermo, scorrevole se lunga */
+ .scheda{top:57%;width:calc(100vw - 24px);padding:20px;border-radius:20px;
+  max-height:calc(100dvh - var(--banner-h,68px) - 92px);overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .scheda-kicker,.post-kicker{font-size:12px;letter-spacing:.1em}
+ .scheda h2{font-size:clamp(27px,8.5vw,40px)}
+ .scheda-sub{font-size:17px;margin-bottom:16px}
+ .facts div{padding:12px}
+ .facts span{font-size:11px}
+ .facts strong{font-size:15.5px;line-height:1.3}
+ .report{font-size:16px;line-height:1.6;margin-top:16px}
+ .cta-inline{position:static;width:100%;margin-top:18px}
+ /* Archivio: una colonna, filtri scorrevoli e tappabili */
+ .archive{padding:calc(var(--banner-h,68px) + 76px) 16px 32px}
+ .back{min-height:48px;padding:12px 18px;font-size:15px}
+ .archive-title{font-size:clamp(30px,9vw,40px);letter-spacing:-.01em;margin:22px 0 16px}
+ .filters{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin:0 -16px 20px;padding:2px 16px 8px;scrollbar-width:none}
+ .filters::-webkit-scrollbar{display:none}
+ .filters button{flex:none;min-height:48px;padding:12px 18px;font-size:15px}
+ .grid{grid-template-columns:1fr;gap:16px}
+ .card{padding:18px;border-radius:18px}
+ .card-img{width:calc(100% + 36px);height:200px;margin:-18px -18px 14px}
+ .card h3{font-size:22px}
+ .card p{font-size:16px}
+ /* Dettaglio post: a tutto schermo utile, chiusura grande e sempre visibile */
+ dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 32px);overflow-y:auto;
+  -webkit-overflow-scrolling:touch;padding:20px;border-radius:20px}
+ dialog h3{font-size:28px}
+ dialog p{font-size:16px}
+ .post-img{max-height:240px}
+ .dialog-close{position:sticky;top:0;z-index:2;width:48px;height:48px;
+  border-radius:50%;background:#1d2126;font-size:20px}
+ footer{padding:28px 18px calc(36px + env(safe-area-inset-bottom))}
+}
+/* Telefoni piccoli */
+@media(max-width:380px){
+ .banner{font-size:12px}
+ .banner strong{font-size:15px}
+ .logo{font-size:15px}
+ .tagline{font-size:16.5px}
+ .archive-title{font-size:34px}
 }
 
 .card{overflow:hidden}.card-img{display:block;width:calc(100% + 44px);height:190px;object-fit:cover;margin:-22px -22px 16px}

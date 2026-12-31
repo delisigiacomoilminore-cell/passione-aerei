@@ -24,6 +24,14 @@ const oggi = oggiLocale();
 const fmtData = new Intl.DateTimeFormat("it-IT",{day:"numeric",month:"long",year:"numeric"});
 
 document.getElementById("hugeName").textContent = aereo.display;
+// Solo per il layout telefono (media query mobile): lunghezza del nome enorme
+// e altezza reale del banner WhatsApp, cosi nav/countdown/archivio non si sovrappongono.
+document.documentElement.style.setProperty("--chars", aereo.display.length);
+const bannerEl = document.querySelector(".banner");
+const misuraBanner = () =>
+  document.documentElement.style.setProperty("--banner-h", bannerEl.offsetHeight + "px");
+misuraBanner();
+addEventListener("resize", misuraBanner);
 document.getElementById("schedaKicker").textContent =
   "SCHEDA TECNICA · " + fmtData.format(oggi).toUpperCase();
 document.getElementById("schedaTitle").textContent = aereo.name.toUpperCase();
@@ -37,7 +45,7 @@ document.title = "Passione aerei — " + aereo.name;
 
 // Foto generata del giorno: images/<slug>.svg (JPEG incorporato, caricato dal browser come immagine)
 // Handler PRIMA del src (niente race con la cache) + cache-busting: mai la versione vecchia.
-const ASSET_V = "20261231-1215";
+const ASSET_V = "20261231-1220";
 const photo = document.getElementById("aircraftPhoto");
 let photoRetry = false;
 photo.onload = () => { photo.alt = aereo.name + " visto da davanti, luce del ruotino anteriore accesa"; };
