@@ -1,0 +1,136 @@
+// Passione aerei — logica sito
+const INIZIO = new Date(2026, 11, 31); // 31 dicembre 2026: Tu-144
+const MS_GIORNO = 86400000;
+
+function oggiLocale(){
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function aereoDelGiorno(data = oggiLocale()){
+  // Eccezione Natale: slitta di Babbo Natale
+  if (data.getDate() === 25 && data.getMonth() === 11){
+    return {name:"Slitta di Babbo Natale", display:"SLITTA", cat:"speciale", category:"Aereo del giorno speciale",
+      first:"tradizione NORAD dal 1955", speed:"il giro del mondo in una notte", units:"1, inconfondibile",
+      special:"trainata dalle renne", sub:"Il 25 dicembre l'aereo del giorno è speciale.",
+      report:"Oggi l'aereo del giorno è la slitta di Babbo Natale.\nOgni Vigilia il NORAD la traccia in volo intorno al mondo: una tradizione nata nel 1955 da un numero di telefono sbagliato.\nDomani torna l'aereo normale della banca."};
+  }
+  const giorni = Math.floor((data - INIZIO) / MS_GIORNO);
+  const indice = ((giorni % BANCA.length) + BANCA.length) % BANCA.length;
+  return BANCA[indice];
+}
+
+const aereo = aereoDelGiorno();
+const oggi = oggiLocale();
+const fmtData = new Intl.DateTimeFormat("it-IT",{day:"numeric",month:"long",year:"numeric"});
+
+document.getElementById("hugeName").textContent = aereo.display;
+document.getElementById("schedaKicker").textContent =
+  "SCHEDA TECNICA · " + fmtData.format(oggi).toUpperCase();
+document.getElementById("schedaTitle").textContent = aereo.name.toUpperCase();
+document.getElementById("schedaSub").textContent = aereo.sub;
+document.getElementById("factFirst").textContent = aereo.first;
+document.getElementById("factSpeed").textContent = aereo.speed;
+document.getElementById("factUnits").textContent = aereo.units;
+document.getElementById("factSpecial").textContent = aereo.special;
+document.getElementById("report").textContent = aereo.report;
+document.title = "Passione aerei — " + aereo.name;
+
+// Foto generata del giorno: images/<slug>.jpg (se manca, resta l'illustrazione)
+const photo = document.getElementById("aircraftPhoto");
+photo.src = "images/" + slugify(aereo.name) + ".jpg";
+photo.alt = aereo.name + " visto da davanti, luce del ruotino anteriore accesa";
+photo.onload = () => { photo.hidden = false; document.getElementById("aircraftSvg").hidden = true; };
+photo.onerror = () => { photo.hidden = true; };
+
+// Countdown Capodanno: solo il 31 dicembre
+const cd = document.getElementById("countdown");
+if (oggi.getDate() === 31 && oggi.getMonth() === 11){
+  cd.hidden = false;
+  const el = document.getElementById("countdownTime");
+  const tick = () => {
+    const mezzanotte = new Date(oggi.getFullYear()+1, 0, 1);
+    let s = Math.max(0, Math.floor((mezzanotte - new Date())/1000));
+    const h = String(Math.floor(s/3600)).padStart(2,"0");
+    const m = String(Math.floor(s%3600/60)).padStart(2,"0");
+    const sec = String(s%60).padStart(2,"0");
+    el.textContent = `${h}:${m}:${sec}`;
+  };
+  tick(); setInterval(tick, 1000);
+}
+
+// Animazione decollo allo scroll
+const scene = document.querySelector(".scroll-scene");
+const wrap = document.getElementById("aircraftWrap");
+const huge = document.getElementById("hugeName");
+const scheda = document.getElementById("scheda");
+const hint = document.getElementById("scrollHint");
+const clamp01 = v => Math.min(1, Math.max(0, v));
+function onScroll(){
+  const rect = scene.getBoundingClientRect();
+  const totale = scene.offsetHeight - innerHeight;
+  const p = clamp01(-rect.top / Math.max(1, totale));
+  // fase 1 (0-.55): decollo; fase 2 (.45-1): scheda
+  const decollo = clamp01(p / 0.55);
+  const y = -decollo * innerHeight * 0.95;
+  const scala = 1 - decollo * 0.35;
+  const rot = -decollo * 4;
+  wrap.style.transform = `translate(-50%, calc(-50% + ${y}px)) scale(${scala}) rotate(${rot}deg)`;
+  wrap.style.opacity = String(1 - clamp01((decollo - 0.75) / 0.25));
+  huge.style.opacity = String(1 - clamp01(p / 0.35));
+  hint.style.opacity = String(1 - clamp01(p / 0.12));
+  const sp = clamp01((p - 0.45) / 0.4);
+  scheda.style.opacity = String(sp);
+  scheda.style.transform = `translate(-50%, calc(-50% + ${(1-sp)*60}vh))`;
+  scheda.style.pointerEvents = sp > 0.6 ? "auto" : "none";
+}
+addEventListener("scroll", onScroll, {passive:true});
+addEventListener("resize", onScroll);
+onScroll();
+
+// Archivio contenuti
+const homeView = document.getElementById("homeView");
+const archiveView = document.getElementById("archiveView");
+const grid = document.getElementById("archiveGrid");
+const dialog = document.getElementById("postDialog");
+const CAT_LABEL = {aereo:"Aereo del giorno", emergenza:"Emergenza in volo", curiosita:"Curiosità"};
+
+function renderArchive(filtro = "tutti"){
+  grid.innerHTML = "";
+  const posts = [...ARCHIVIO]
+    .filter(p => filtro === "tutti" || p.tipo === filtro)
+    .sort((a,b) => b.data.localeCompare(a.data));
+  for (const p of posts){
+    const card = document.createElement("button");
+    card.className = "card";
+    card.innerHTML = `<span class="emoji">${p.emoji}</span>
+      <span class="cat">${CAT_LABEL[p.tipo]}</span>
+      <h3></h3><p></p>
+      <time>${fmtData.format(new Date(p.data + "T12:00:00"))}</time>`;
+    card.querySelector("h3").textContent = p.titolo;
+    card.querySelector("p").textContent = p.testo.slice(0, 130) + (p.testo.length > 130 ? "…" : "");
+    card.onclick = () => {
+      document.getElementById("postKicker").textContent =
+        (CAT_LABEL[p.tipo] + " · " + fmtData.format(new Date(p.data + "T12:00:00"))).toUpperCase();
+      document.getElementById("postTitle").textContent = p.titolo;
+      document.getElementById("postBody").textContent = p.testo;
+      document.getElementById("postCredit").textContent = p.credito || "";
+      dialog.showModal();
+    };
+    grid.appendChild(card);
+  }
+}
+function openArchive(){
+  homeView.hidden = true; archiveView.hidden = false;
+  renderArchive(document.querySelector(".filters .active").dataset.filter);
+  scrollTo(0,0);
+}
+document.querySelectorAll("[data-open-archive]").forEach(b =>
+  b.addEventListener("click", e => { e.preventDefault(); openArchive(); }));
+document.getElementById("backHome").onclick = () => {
+  archiveView.hidden = true; homeView.hidden = false; scrollTo(0,0); onScroll();
+};
+document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".filters button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); renderArchive(b.dataset.filter);
+});
+document.getElementById("dialogClose").onclick = () => dialog.close();

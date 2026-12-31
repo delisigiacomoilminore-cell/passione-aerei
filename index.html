@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passione aerei — Un aereo al giorno</title>
+<meta name="description" content="Ogni giorno un aereo, una storia, una curiosità. Emergenze in volo e curiosità aeronautiche.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="banner" href="https://whatsapp.com/channel/0029VbAjCcR7DAX7SwuDOu0A" target="_blank" rel="noopener">
+  <span class="banner-icon" aria-hidden="true">✆</span>
+  <span><strong>Passione aerei su WhatsApp</strong><br>Un aereo al giorno, emergenze e curiosità: segui il canale</span>
+  <span class="banner-arrow" aria-hidden="true">→</span>
+</a>
+
+<header class="nav">
+  <div class="logo">PASSIONE AEREI</div>
+  <nav>
+    <a href="#oggi">Aereo del giorno</a>
+    <a href="#contenuti" data-open-archive>Emergenze</a>
+    <a href="#contenuti" data-open-archive>Curiosità</a>
+    <a href="https://whatsapp.com/channel/0029VbAjCcR7DAX7SwuDOu0A" target="_blank" rel="noopener">Canale WhatsApp</a>
+  </nav>
+</header>
+
+<main id="homeView">
+  <section class="scroll-scene" id="oggi">
+    <div class="sticky">
+      <div class="stars" aria-hidden="true"></div>
+      <h1 class="huge-name" id="hugeName">TU-144</h1>
+      <div class="countdown" id="countdown" hidden>
+        <span>🎆 Capodanno tra</span><strong id="countdownTime">--:--:--</strong>
+      </div>
+      <div class="aircraft-wrap" id="aircraftWrap">
+        <img id="aircraftPhoto" alt="" hidden>
+        <svg id="aircraftSvg" viewBox="0 0 900 520" role="img" aria-label="Aereo visto da davanti con luce del ruotino anteriore accesa">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF6C9"/><stop offset="35%" stop-color="#FFD21F"/>
+              <stop offset="100%" stop-color="#FFD21F" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#20242a"/><stop offset="50%" stop-color="#e8ecef"/><stop offset="100%" stop-color="#20242a"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="450" cy="470" rx="330" ry="26" fill="#000" opacity=".55"/>
+          <path d="M450 250 L40 360 L70 392 L450 330 L830 392 L860 360 Z" fill="#394048"/>
+          <path d="M450 205 L300 120 L340 105 L450 165 L560 105 L600 120 Z" fill="#2b3138"/>
+          <ellipse cx="255" cy="345" rx="52" ry="62" fill="#171b20" stroke="#59636d" stroke-width="5"/>
+          <ellipse cx="645" cy="345" rx="52" ry="62" fill="#171b20" stroke="#59636d" stroke-width="5"/>
+          <ellipse cx="255" cy="345" rx="30" ry="40" fill="#050607"/><ellipse cx="645" cy="345" rx="30" ry="40" fill="#050607"/>
+          <path d="M450 55 C520 55 548 140 548 245 C548 350 515 425 450 425 C385 425 352 350 352 245 C352 140 380 55 450 55Z" fill="url(#body)"/>
+          <path d="M382 145 Q450 112 518 145 L508 190 Q450 168 392 190Z" fill="#101820"/>
+          <path d="M450 425 L450 478" stroke="#aab3ba" stroke-width="10"/>
+          <circle cx="450" cy="482" r="20" fill="#111"/><circle cx="450" cy="482" r="8" fill="#59636d"/>
+          <circle cx="450" cy="438" r="72" fill="url(#glow)"/>
+          <circle cx="450" cy="438" r="17" fill="#FFF3B0"/>
+          <circle cx="120" cy="382" r="7" fill="#FF3B30"/><circle cx="780" cy="382" r="7" fill="#30D158"/>
+        </svg>
+        <div class="runway" aria-hidden="true"></div>
+      </div>
+      <p class="tagline">Ogni giorno un aereo,<br>una storia, una curiosità.</p>
+      <button class="cta" data-open-archive>Vedi gli altri contenuti</button>
+      <div class="scroll-hint" id="scrollHint">Tira su: decolla ↑</div>
+
+      <article class="scheda" id="scheda">
+        <div class="scheda-kicker" id="schedaKicker">SCHEDA TECNICA</div>
+        <h2 id="schedaTitle">TUPOLEV TU-144</h2>
+        <p class="scheda-sub" id="schedaSub"></p>
+        <div class="facts">
+          <div><span>PRIMO VOLO</span><strong id="factFirst">—</strong></div>
+          <div><span>VELOCITÀ</span><strong id="factSpeed">—</strong></div>
+          <div><span>ESEMPLARI</span><strong id="factUnits">—</strong></div>
+          <div><span>PARTICOLARITÀ</span><strong id="factSpecial">—</strong></div>
+        </div>
+        <p class="report" id="report"></p>
+        <button class="cta cta-inline" data-open-archive>Vedi gli altri contenuti</button>
+      </article>
+    </div>
+  </section>
+  <footer>Passione aerei · Contenuti realizzati con l'aiuto di un'intelligenza artificiale · Foto e illustrazioni: credito indicato nei singoli post</footer>
+</main>
+
+<main id="archiveView" hidden>
+  <section class="archive">
+    <button class="back" id="backHome">← Torna all'aereo del giorno</button>
+    <h2 class="archive-title">TUTTI I CONTENUTI</h2>
+    <div class="filters" role="tablist">
+      <button data-filter="tutti" class="active">Tutti</button>
+      <button data-filter="aereo">Aerei del giorno</button>
+      <button data-filter="emergenza">Emergenze</button>
+      <button data-filter="curiosita">Curiosità</button>
+    </div>
+    <div class="grid" id="archiveGrid"></div>
+  </section>
+  <footer>Passione aerei · Contenuti realizzati con l'aiuto di un'intelligenza artificiale</footer>
+</main>
+
+<dialog id="postDialog">
+  <button class="dialog-close" id="dialogClose" aria-label="Chiudi">✕</button>
+  <div class="post-kicker" id="postKicker"></div>
+  <h3 id="postTitle"></h3>
+  <p id="postBody"></p>
+  <p class="post-credit" id="postCredit"></p>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
