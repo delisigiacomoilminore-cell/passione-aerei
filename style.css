@@ -68,3 +68,37 @@ dialog h3{font-size:36px;margin:10px 0 16px}dialog p{color:var(--grigio);line-he
 
 [hidden]{display:none!important}
 .aircraft-wrap{min-height:200px}
+
+/* Icona vera WhatsApp nel banner e nella nav */
+.banner-icon{display:flex;flex:none;color:#0B0C0E}
+.banner-icon svg{width:38px;height:38px;display:block}
+.nav-wa{display:inline-flex;align-items:center;gap:7px}
+.nav-wa svg{width:18px;height:18px;display:block;color:#25D366}
+@media(max-width:760px){.banner-icon svg{width:32px;height:32px}}
+/* Luci sulle punte delle ali: si accendono e si spengono (strobo) */
+.wing-light,.wing-strobe{position:absolute;z-index:3;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+.wing-light{width:clamp(9px,1.5vw,16px);height:clamp(9px,1.5vw,16px);opacity:.18;animation:luciAli 1.6s linear infinite}
+.wing-light-left{left:var(--wlx,7%);top:var(--wly,58%);background:#3dff8f;box-shadow:0 0 16px 7px #00e676d9,0 0 42px 19px #00e67659}
+.wing-light-right{left:var(--wrx,93%);top:var(--wry,58%);background:#ff4b4b;box-shadow:0 0 16px 7px #ff1744d9,0 0 42px 19px #ff174459}
+.wing-strobe{width:clamp(5px,.8vw,9px);height:clamp(5px,.8vw,9px);background:#fff;box-shadow:0 0 14px 6px #ffffffd9,0 0 34px 15px #ffffff59;opacity:0;animation:stroboAli 1.6s linear infinite}
+.wing-strobe-left{left:var(--wlx,7%);top:var(--wly,58%)}
+.wing-strobe-right{left:var(--wrx,93%);top:var(--wry,58%)}
+@keyframes luciAli{
+ 0%,100%{opacity:.18;transform:translate(-50%,-50%) scale(.8)}
+ 3%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}
+ 8%{opacity:.18;transform:translate(-50%,-50%) scale(.8)}
+ 13%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}
+ 18%{opacity:.18;transform:translate(-50%,-50%) scale(.8)}
+}
+@keyframes stroboAli{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+ 3%{opacity:1;transform:translate(-50%,-50%) scale(1.4)}
+ 8%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+ 13%{opacity:1;transform:translate(-50%,-50%) scale(1.4)}
+ 18%,100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+}
+@media(prefers-reduced-motion:reduce){
+ .wing-light,.wing-strobe{animation:none}
+ .wing-light{opacity:.85}
+ .wing-strobe{opacity:0}
+}
