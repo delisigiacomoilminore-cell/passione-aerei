@@ -35,12 +35,16 @@ document.getElementById("factSpecial").textContent = aereo.special;
 document.getElementById("report").textContent = aereo.report;
 document.title = "Passione aerei — " + aereo.name;
 
-// Foto generata del giorno: images/<slug>.svg (se manca, resta l'illustrazione)
+// Foto generata del giorno: images/<slug>.svg (JPEG incorporato, caricato dal browser come immagine)
+// Handler PRIMA del src (niente race con la cache) + cache-busting: mai la versione vecchia.
+const ASSET_V = "20261231-1200";
 const photo = document.getElementById("aircraftPhoto");
-photo.src = "images/" + slugify(aereo.name) + ".svg";
-photo.alt = aereo.name + " visto da davanti, luce del ruotino anteriore accesa";
-photo.onload = () => { photo.hidden = false; document.getElementById("aircraftSvg").hidden = true; document.querySelector(".runway").hidden = true; };
-photo.onerror = () => { photo.hidden = true; };
+let photoRetry = false;
+photo.onload = () => { photo.alt = aereo.name + " visto da davanti, luce del ruotino anteriore accesa"; };
+photo.onerror = () => {
+  if (!photoRetry) { photoRetry = true; photo.src = "images/" + slugify(aereo.name) + ".svg?retry=" + Date.now(); }
+};
+photo.src = "images/" + slugify(aereo.name) + ".svg?v=" + ASSET_V;
 
 // Countdown Capodanno: solo il 31 dicembre
 const cd = document.getElementById("countdown");
@@ -102,7 +106,7 @@ function renderArchive(filtro = "tutti"){
   for (const p of posts){
     const card = document.createElement("button");
     card.className = "card";
-    card.innerHTML = `${p.img ? `<img class="card-img" src="${p.img}" alt="" loading="lazy">` : `<span class="emoji">${p.emoji}</span>`}
+    card.innerHTML = `${p.img ? `<img class="card-img" src="${p.img}?v=${ASSET_V}" onerror="this.remove()" alt="" loading="lazy">` : `<span class="emoji">${p.emoji}</span>`}
       <span class="cat">${CAT_LABEL[p.tipo]}</span>
       <h3></h3><p></p>
       <time>${fmtData.format(new Date(p.data + "T12:00:00"))}</time>`;
@@ -114,7 +118,7 @@ function renderArchive(filtro = "tutti"){
       document.getElementById("postTitle").textContent = p.titolo;
       document.getElementById("postBody").textContent = p.testo;
       document.getElementById("postCredit").textContent = p.credito || "";
-      const pi = document.getElementById("postImg"); pi.src = p.img || ""; pi.hidden = !p.img;
+      const pi = document.getElementById("postImg"); pi.src = p.img ? p.img + "?v=" + ASSET_V : ""; pi.hidden = !p.img;
       dialog.showModal();
     };
     grid.appendChild(card);
