@@ -28,8 +28,10 @@ document.getElementById("hugeName").textContent = aereo.display;
 // e altezza reale del banner WhatsApp, cosi nav/countdown/archivio non si sovrappongono.
 document.documentElement.style.setProperty("--chars", aereo.display.length);
 const bannerEl = document.querySelector(".banner");
-const misuraBanner = () =>
+const misuraBanner = () => {
+  if (bannerEl.classList.contains("gone")) return;
   document.documentElement.style.setProperty("--banner-h", bannerEl.offsetHeight + "px");
+};
 misuraBanner();
 addEventListener("resize", misuraBanner);
 document.getElementById("schedaKicker").textContent =
@@ -45,7 +47,7 @@ document.title = "Passione aerei — " + aereo.name;
 
 // Foto generata del giorno: images/<slug>.svg (JPEG incorporato, caricato dal browser come immagine)
 // Handler PRIMA del src (niente race con la cache) + cache-busting: mai la versione vecchia.
-const ASSET_V = "20270102-0125";
+const ASSET_V = "20270102-0135";
 const photo = document.getElementById("aircraftPhoto");
 let photoRetry = false;
 photo.onload = () => { photo.alt = aereo.name + " visto da davanti, luce del ruotino anteriore accesa"; };
@@ -87,6 +89,78 @@ if (oggi.getDate() === 31 && oggi.getMonth() === 11){
   tick(); setInterval(tick, 1000);
 }
 
+
+// Banner giallo: quando l'aereo decolla e si va a leggere, si polverizza e
+// viene risucchiato nel link "Canale WhatsApp" della nav, liberando spazio.
+// Tornando in cima ricompare. prefers-reduced-motion: sparizione semplice.
+const navWa = document.querySelector(".nav-wa");
+const motionOk = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let bannerGone = false, dusting = false;
+function setBannerSpace(gone){
+  document.documentElement.style.setProperty("--banner-h", gone ? "0px" : bannerEl.offsetHeight + "px");
+}
+function dustBanner(){
+  if (bannerGone || dusting) return;
+  bannerGone = true; dusting = true;
+  const from = bannerEl.getBoundingClientRect();
+  const to = navWa.getBoundingClientRect();
+  const tx = to.left + to.width/2, ty = to.top + to.height/2 - from.height; // la nav sale dove stava il banner
+  bannerEl.classList.add("dusting");
+  setBannerSpace(true);
+  if (!motionOk){
+    bannerEl.classList.add("gone"); bannerEl.classList.remove("dusting"); dusting = false; return;
+  }
+  const cv = document.createElement("canvas");
+  cv.id = "dustCanvas"; cv.width = innerWidth; cv.height = innerHeight;
+  document.body.appendChild(cv);
+  const ctx = cv.getContext("2d");
+  const N = Math.min(420, Math.floor(from.width * from.height / 260));
+  const parts = Array.from({length:N}, () => ({
+    x: from.left + Math.random()*from.width,
+    y: from.top + Math.random()*from.height,
+    r: .8 + Math.random()*2.4,
+    delay: Math.random()*.35,
+    swirl: (Math.random()-.5) * 160,
+    dark: Math.random() < .22
+  }));
+  const t0 = performance.now(), DUR = 950;
+  (function frame(now){
+    const t = (now - t0) / DUR;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for (const pt of parts){
+      const lt = clamp01((t - pt.delay) / (1 - pt.delay));
+      if (lt <= 0) continue;
+      const e = lt*lt*(3-2*lt); // smoothstep: accelera verso il bottone
+      const bend = Math.sin(lt*Math.PI) * pt.swirl;
+      const x = pt.x + (tx-pt.x)*e + bend*(1-lt);
+      const y = pt.y + (ty-pt.y)*e - Math.sin(lt*Math.PI)*26;
+      ctx.globalAlpha = (1-lt) * .95;
+      ctx.fillStyle = pt.dark ? "#111" : "#FFD21F";
+      ctx.beginPath(); ctx.arc(x,y,pt.r*(1-lt*.7),0,7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (t < 1) requestAnimationFrame(frame);
+    else {
+      cv.remove();
+      bannerEl.classList.add("gone"); bannerEl.classList.remove("dusting");
+      navWa.classList.add("sucked");
+      setTimeout(() => navWa.classList.remove("sucked"), 320);
+      dusting = false;
+    }
+  })(t0);
+}
+function restoreBanner(){
+  if (!bannerGone || dusting) return;
+  bannerGone = false;
+  bannerEl.classList.add("dusting");
+  bannerEl.classList.remove("gone");
+  void bannerEl.offsetHeight; // reflow: parte da invisibile
+  requestAnimationFrame(() => {
+    bannerEl.classList.remove("dusting");
+    setBannerSpace(false);
+  });
+}
+
 // Animazione decollo allo scroll
 const scene = document.querySelector(".scroll-scene");
 const wrap = document.getElementById("aircraftWrap");
@@ -111,6 +185,11 @@ function onScroll(){
   scheda.style.opacity = String(sp);
   scheda.style.transform = `translate(-50%, calc(-50% + ${(1-sp)*60}vh))`;
   scheda.style.pointerEvents = sp > 0.6 ? "auto" : "none";
+  // Banner: polverizza quando il decollo e' avviato, ricompare tornando in cima
+  if (!window.__archiveOpen){
+    if (p > 0.22) dustBanner();
+    else if (p < 0.07) restoreBanner();
+  }
 }
 addEventListener("scroll", onScroll, {passive:true});
 addEventListener("resize", onScroll);
@@ -150,14 +229,16 @@ function renderArchive(filtro = "tutti"){
   }
 }
 function openArchive(){
-  homeView.hidden = true; archiveView.hidden = false;
+  homeView.hidden = true; archiveView.hidden = false; window.__archiveOpen = true;
+  dustBanner();
   renderArchive(document.querySelector(".filters .active").dataset.filter);
   scrollTo(0,0);
 }
 document.querySelectorAll("[data-open-archive]").forEach(b =>
   b.addEventListener("click", e => { e.preventDefault(); openArchive(); }));
 document.getElementById("backHome").onclick = () => {
-  archiveView.hidden = true; homeView.hidden = false; scrollTo(0,0); onScroll();
+  archiveView.hidden = true; homeView.hidden = false; window.__archiveOpen = false;
+  scrollTo(0,0); restoreBanner(); onScroll();
 };
 document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".filters button").forEach(x => x.classList.remove("active"));
