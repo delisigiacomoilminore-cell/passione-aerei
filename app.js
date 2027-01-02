@@ -45,7 +45,7 @@ document.title = "Passione aerei — " + aereo.name;
 
 // Foto generata del giorno: images/<slug>.svg (JPEG incorporato, caricato dal browser come immagine)
 // Handler PRIMA del src (niente race con la cache) + cache-busting: mai la versione vecchia.
-const ASSET_V = "20270101-0001";
+const ASSET_V = "20270102-0001";
 const photo = document.getElementById("aircraftPhoto");
 let photoRetry = false;
 photo.onload = () => { photo.alt = aereo.name + " visto da davanti, luce del ruotino anteriore accesa"; };
@@ -59,7 +59,8 @@ const LUCI_ALI = {
   "tupolev-tu-144":[8,63,92,63],
   "airbus-a220-100":[5.8,53.5,93.7,53.5],
   "f-35a-lightning-ii":[15,51,84.6,51],
-  "boeing-747-400f":[3.2,57,96.5,57]
+  "boeing-747-400f":[3.2,57,96.5,57],
+  "b-1b-lancer":[1.7,67.8,98.3,68.3]
 };
 const [wlx,wly,wrx,wry] = LUCI_ALI[slugify(aereo.name)] || [7,58,93,58];
 const wrapLuci = document.getElementById("aircraftWrap");
